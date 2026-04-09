@@ -152,29 +152,75 @@ class _HomeScreenState extends State<HomeScreen> {
     if (totals.isEmpty) return const SizedBox.shrink();
 
     return Container(
-      height: 220,
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: PieChart(
-        PieChartData(
-          sectionsSpace: 4,
-          centerSpaceRadius: 40,
-          sections: totals.entries.map((entry) {
-            return PieChartSectionData(
-              value: entry.value,
-              title: '${(entry.value / provider.totalExpense * 100).toStringAsFixed(0)}%',
-              radius: 50,
-              titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
-              color: entry.key.color,
-              badgeWidget: _Badge(entry.key.icon, size: 30, borderColor: entry.key.color),
-              badgePositionPercentageOffset: .98,
-            );
-          }).toList(),
-        ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 200,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PieChart(
+                  PieChartData(
+                    sectionsSpace: 4,
+                    centerSpaceRadius: 55,
+                    sections: totals.entries.map((entry) {
+                      return PieChartSectionData(
+                        value: entry.value,
+                        showTitle: false,
+                        radius: 40,
+                        color: entry.key.color,
+                        badgeWidget: _Badge(entry.key.icon, size: 35, borderColor: entry.key.color),
+                        badgePositionPercentageOffset: 1.15,
+                      );
+                    }).toList(),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Spent', style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+                    Text(
+                      '\$${provider.totalExpense.toStringAsFixed(0)}',
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 20,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: totals.entries.map((entry) {
+              final percent = provider.totalExpense > 0 
+                ? (entry.value / provider.totalExpense * 100).toStringAsFixed(1)
+                : '0.0';
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(color: entry.key.color, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${entry.key.name}: $percent%',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
